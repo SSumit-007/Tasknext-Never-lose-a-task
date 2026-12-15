@@ -1,3 +1,4 @@
-Tasknext -- Capture every task. Keep it all in one place.
+Tasknext -- Get things done. Never lose a task.
 =========================================================================================
-Colourful note cards and checklists that are quick to write and easy to find. Everything is kept for at least 30 days, and you can export it to Excel in one click.
+A fast, distraction-free to-do list. Your tasks stay safe for at least 30 days, and you can export everything to Excel in one click.
+
