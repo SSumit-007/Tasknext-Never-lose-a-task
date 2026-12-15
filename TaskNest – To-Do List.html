@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TaskNest – Simple To-Do List</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7fb;--card:#fff;--text:#1b1f2a;--muted:#667085;--line:#e4e7ee;--brand:#4f46e5;--brand-t:#fff;--ok:#16a34a;--bad:#dc2626;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f121a;--card:#181c27;--text:#eef0f6;--muted:#9aa3b5;--line:#2a3042;--brand:#818cf8;--brand-t:#10131c;--ok:#4ade80;--bad:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f121a;--card:#181c27;--text:#eef0f6;--muted:#9aa3b5;--line:#2a3042;--brand:#818cf8;--brand-t:#10131c;--ok:#4ade80;--bad:#f87171;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 0 24px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.3px}.logo span{color:var(--brand)}
+button,input,select{font:inherit;color:inherit}
+.btn{background:var(--brand);color:var(--brand-t);border:0;border-radius:10px;padding:11px 18px;font-weight:600;cursor:pointer}
+.btn:hover{opacity:.9}.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.lg{padding:14px 26px;font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.hero{text-align:center;padding:36px 0 28px}
+.hero h1{font-size:clamp(30px,6vw,46px);line-height:1.12;margin:0 0 14px;letter-spacing:-1px}
+.hero p{color:var(--muted);max-width:520px;margin:0 auto 24px;font-size:18px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}
+.feat div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.feat b{display:block;margin-bottom:4px}.feat small{color:var(--muted)}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+input[type=text],input[type=email],input[type=password],input[type=date],select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px}
+.auth{max-width:400px;margin:0 auto}
+.tabs{display:flex;gap:6px;margin-bottom:6px}.tabs button{flex:1;padding:9px;border:0;background:transparent;border-bottom:2px solid var(--line);cursor:pointer;color:var(--muted);font-weight:600}
+.tabs button.on{color:var(--brand);border-color:var(--brand)}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin:8px 0 0}
+.note{color:var(--muted);font-size:13px;margin-top:12px}
+.add{display:grid;grid-template-columns:1fr auto auto auto;gap:8px}
+@media(max-width:600px){.add{grid-template-columns:1fr 1fr}.add input[type=text]{grid-column:1/-1}.add .btn{grid-column:1/-1}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin:20px 0 10px}
+.chips{display:flex;gap:6px}.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 14px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--brand);color:var(--brand-t);border-color:var(--brand)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+li input{width:20px;height:20px;accent-color:var(--brand);flex:none}
+li .t{flex:1;min-width:0;word-break:break-word}.done .t{text-decoration:line-through;color:var(--muted)}
+.meta{font-size:12px;color:var(--muted)}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+.High{color:var(--bad)}.Medium{color:#d97706}.Low{color:var(--ok)}
+.x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:20px;padding:4px 8px}.x:hover{color:var(--bad)}
+.stats{display:flex;gap:16px;color:var(--muted);font-size:14px;margin:14px 0 0}
+.empty{text-align:center;color:var(--muted);padding:28px}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">Task<span>Nest</span></div>
+  <div id="who" class="hide"><span id="uname" class="meta"></span> <button class="btn ghost" id="logout" style="padding:7px 14px;margin-left:8px">Log out</button></div>
+</header>
+
+<!-- Landing -->
+<section id="landing">
+  <div class="hero">
+    <h1>Get things done.<br>Never lose a task.</h1>
+    <p>A fast, distraction-free to-do list. Your tasks stay safe for at least 30 days, and you can export everything to Excel in one click.</p>
+    <button class="btn lg" id="cta">Start free – no credit card</button>
+  </div>
+  <div class="feat">
+    <div><b>⚡ Instant &amp; light</b><small>One tiny page. No loading screens, no clutter.</small></div>
+    <div><b>🗓 30-day safe keeping</b><small>Tasks are kept 30+ days; finished ones clear out after 30.</small></div>
+    <div><b>📊 Excel export</b><small>Download your full list as an .xlsx file anytime.</small></div>
+  </div>
+</section>
+
+<!-- Auth -->
+<section id="authView" class="hide">
+  <div class="card auth">
+    <div class="tabs"><button id="tLogin" class="on">Log in</button><button id="tSign">Sign up</button></div>
+    <div id="nameRow" class="hide"><label for="name">Name</label><input id="name" type="text" autocomplete="name"></div>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="email">
+    <label for="pw">Password <span class="meta">(min 6 characters)</span></label><input id="pw" type="password" autocomplete="current-password">
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" id="go" style="width:100%">Log in</button>
+    <p class="note">Accounts and tasks are stored privately in this browser on this device. Passwords are hashed, never saved as plain text.</p>
+  </div>
+</section>
+
+<!-- App -->
+<section id="app" class="hide">
+  <div class="card">
+    <div class="add">
+      <input id="newT" type="text" placeholder="What needs to be done?" maxlength="200" aria-label="New task">
+      <select id="newP" aria-label="Priority"><option>Medium</option><option>High</option><option>Low</option></select>
+      <input id="newD" type="date" aria-label="Due date">
+      <button class="btn" id="addB">Add</button>
+    </div>
+  </div>
+  <div class="bar">
+    <div class="chips"><button class="chip on" data-f="all">All</button><button class="chip" data-f="open">Open</button><button class="chip" data-f="done">Done</button></div>
+    <button class="btn ghost" id="xl">⬇ Download Excel</button>
+  </div>
+  <ul id="list"></ul>
+  <div class="stats"><span id="sOpen"></span><span id="sDone"></span></div>
+  <p class="note">Tasks are kept for at least 30 days. Completed tasks are removed automatically 30 days after you finish them.</p>
+</section>
+</div>
+<div id="toast" class="toast hide"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const DAY=864e5, KEEP=30*DAY;
+let user=null, tasks=[], filter='all', mode='login';
+
+const store={
+  get(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Storage is unavailable in this browser.');return false}}
+};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),2600)}
+function show(id){['landing','authView','app'].forEach(s=>$(s).classList.toggle('hide',s!==id));$('who').classList.toggle('hide',id!=='app')}
+
+async function hash(pw,salt){
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:100000,hash:'SHA-256'},k,256);
+  return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(12))).map(x=>x.toString(16).padStart(2,'0')).join('');
+
+function setMode(m){mode=m;$('tLogin').classList.toggle('on',m==='login');$('tSign').classList.toggle('on',m==='sign');
+  $('nameRow').classList.toggle('hide',m==='login');$('go').textContent=m==='login'?'Log in':'Create my account';$('err').textContent='';
+  $('pw').autocomplete=m==='login'?'current-password':'new-password'}
+$('cta').onclick=()=>{setMode('sign');show('authView')};
+$('tLogin').onclick=()=>setMode('login');$('tSign').onclick=()=>setMode('sign');
+
+async function submit(){
+  const email=$('email').value.trim().toLowerCase(), pw=$('pw').value, name=$('name').value.trim();
+  const err=m=>{$('err').textContent=m};
+  if(!/^\S+@\S+\.\S+$/.test(email))return err('Please enter a valid email.');
+  if(pw.length<6)return err('Password must be at least 6 characters.');
+  const users=store.get('tn_users')||{};
+  if(mode==='sign'){
+    if(users[email])return err('An account with this email already exists. Please log in.');
+    const salt=rnd();users[email]={salt,hash:await hash(pw,salt),name:name||email.split('@')[0]};
+    if(!store.set('tn_users',users))return;
+  }else{
+    const u=users[email];
+    if(!u||u.hash!==await hash(pw,u.salt))return err('Incorrect email or password.');
+  }
+  store.set('tn_session',email);start(email,users[email].name);
+}
+$('go').onclick=submit;
+[$('email'),$('pw'),$('name')].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')submit()}));
+
+function start(email,name){
+  user=email;$('uname').textContent=name;$('pw').value='';
+  tasks=store.get('tn_tasks_'+email)||[];
+  const before=tasks.length, now=Date.now();
+  tasks=tasks.filter(t=>!(t.done&&t.doneAt&&now-t.doneAt>KEEP)); // purge only 30+ days after completion
+  if(tasks.length!==before)save();
+  show('app');render();
+}
+function save(){store.set('tn_tasks_'+user,tasks)}
+$('logout').onclick=()=>{try{localStorage.removeItem('tn_session')}catch(e){}user=null;tasks=[];setMode('login');show('landing')};
+
+function add(){
+  const t=$('newT').value.trim();if(!t){$('newT').focus();return}
+  tasks.unshift({id:rnd(),title:t,priority:$('newP').value,due:$('newD').value,done:false,created:Date.now(),doneAt:null});
+  $('newT').value='';$('newD').value='';save();render();$('newT').focus();
+}
+$('addB').onclick=add;$('newT').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{filter=c.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));render()});
+
+const fmt=ts=>new Date(ts).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+function render(){
+  const ul=$('list');ul.textContent='';
+  const items=tasks.filter(t=>filter==='all'||(filter==='done')===t.done);
+  if(!items.length){const d=document.createElement('div');d.className='empty';d.textContent=filter==='done'?'Nothing completed yet.':'No tasks here – add your first one above ✨';ul.appendChild(d)}
+  items.forEach(t=>{
+    const li=document.createElement('li');if(t.done)li.className='done';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.setAttribute('aria-label','Mark complete');
+    cb.onchange=()=>{t.done=cb.checked;t.doneAt=t.done?Date.now():null;save();render()};
+    const body=document.createElement('div');body.className='t';
+    const title=document.createElement('div');title.textContent=t.title;
+    const meta=document.createElement('div');meta.className='meta';
+    meta.textContent='Added '+fmt(t.created)+(t.due?' · Due '+fmt(t.due+'T00:00:00'):'');
+    body.append(title,meta);
+    const tag=document.createElement('span');tag.className='tag '+t.priority;tag.textContent=t.priority;
+    const x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Delete task');
+    x.onclick=()=>{tasks=tasks.filter(y=>y!==t);save();render()};
+    li.append(cb,body,tag,x);ul.appendChild(li);
+  });
+  const d=tasks.filter(t=>t.done).length;
+  $('sOpen').textContent=(tasks.length-d)+' open';$('sDone').textContent=d+' completed';
+}
+
+$('xl').onclick=async()=>{
+  if(!tasks.length)return toast('Add a task first.');
+  if(typeof XLSX==='undefined')return toast('Excel library failed to load. Check your connection.');
+  const rows=tasks.map(t=>({Task:t.title,Priority:t.priority,Status:t.done?'Done':'Open',
+    'Due date':t.due||'','Created':new Date(t.created).toLocaleString(),'Completed':t.doneAt?new Date(t.doneAt).toLocaleString():''}));
+  const ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=[{wch:44},{wch:10},{wch:8},{wch:12},{wch:20},{wch:20}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'My Tasks');
+  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
+  if(!dl)return toast('Downloads are not available in this view.');
+  try{await dl.save({filename:'my-tasks-'+new Date().toISOString().slice(0,10)+'.xlsx',data:buf});toast('Excel file saved ✓')}
+  catch(e){if(e&&e.code!=='declined')toast('Could not save the file.')}
+};
+
+// Restore session
+(function(){
+  const s=store.get('tn_session'),users=store.get('tn_users')||{};
+  if(s&&users[s])start(s,users[s].name);else show('landing');
+})();
+})();
+</script>
+</body>
+</html>
